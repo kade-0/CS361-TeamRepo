@@ -9,6 +9,7 @@ use axum::{
 use axum_server::tls_rustls::RustlsConfig;
 use serde::Deserialize;
 use std::{env, net::SocketAddr, process};
+use std::collections::HashMap;
 
 const PORT: u16 = 8320;
 
@@ -23,6 +24,15 @@ struct AS_RegisterRequest {
 struct AS_LoginRequest {
     email: String,
     password: String,
+}
+
+struct BankAccount {
+    id: String,
+    funds: int,
+}
+
+struct ServerState {
+    sessions: HashMap<String, Vec<BankAccount>>,
 }
 
 // TODO: need to get account service port. not guaranteed to be running on port 4000. can be set with PORT env var
