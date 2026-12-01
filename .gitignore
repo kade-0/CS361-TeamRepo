@@ -1,2 +1,4 @@
 /target
 /testing
+/banking.db*
+__pycache__/

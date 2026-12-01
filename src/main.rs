@@ -1,46 +1,56 @@
+mod auth;
+mod banking;
+mod db;
+mod error;
+mod logging;
+mod recurring;
+
 use axum::{
-    Json, Router,
-    extract::Request,
-    http::{HeaderMap, StatusCode, header::AUTHORIZATION},
-    middleware::{self, Next},
-    response::{IntoResponse, Response},
-    routing::{get, post},
+    Router, middleware,
+    routing::{delete, get, post},
 };
 use axum_server::tls_rustls::RustlsConfig;
-use serde::Deserialize;
-use std::{env, net::SocketAddr, process};
-use std::collections::HashMap;
+use std::{
+    env,
+    net::SocketAddr,
+    process,
+    sync::{Arc, Mutex},
+};
+
+use error::ApiError;
 
 const PORT: u16 = 8320;
+const DB_PATH: &str = "banking.db";
+const DEFAULT_ACCOUNTS_SERVICE_URL: &str = "https://localhost:4000";
 
-#[derive(Deserialize)]
-struct AS_RegisterRequest {
-    email: String,
-    password: String,
-    displayName: String,
+#[derive(Clone)]
+pub struct AppState {
+    pub http: reqwest::Client,
+    pub accounts_url: String,
+    pub db: Arc<Mutex<rusqlite::Connection>>,
 }
 
-#[derive(Deserialize)]
-struct AS_LoginRequest {
-    email: String,
-    password: String,
+impl AppState {
+    pub fn with_db<T>(
+        &self,
+        f: impl FnOnce(&rusqlite::Connection) -> Result<T, ApiError>,
+    ) -> Result<T, ApiError> {
+        let conn = self
+            .db
+            .lock()
+            .map_err(|_| ApiError::Internal("db lock error".into()))?;
+        f(&conn)
+    }
 }
 
-struct BankAccount {
-    id: String,
-    funds: int,
+fn fail(msg: impl std::fmt::Display) -> ! {
+    eprintln!("{msg}");
+    process::exit(1);
 }
-
-struct ServerState {
-    sessions: HashMap<String, Vec<BankAccount>>,
-}
-
-// TODO: need to get account service port. not guaranteed to be running on port 4000. can be set with PORT env var
 
 #[tokio::main]
 async fn main() {
     let args: Vec<String> = env::args().collect();
-
     if args.len() != 3 {
         eprintln!("Usage: {} <cert.pem> <key.pem>", args[0]);
         eprintln!(
@@ -48,142 +58,81 @@ async fn main() {
         );
         process::exit(1);
     }
+    let (cert_path, key_path) = (&args[1], &args[2]);
 
-    let protected_router = Router::new()
-        .route("/logout", post(handle_logout_from_user_account))
-        .route("/create-bank-account", post(handle_create_bank_account))
-        .route_layer(middleware::from_fn(require_authorization_header));
+    let accounts_url = env::var("ACCOUNTS_SERVICE_URL")
+        .unwrap_or_else(|_| DEFAULT_ACCOUNTS_SERVICE_URL.to_string())
+        .trim_end_matches('/')
+        .to_string();
+    if !accounts_url.starts_with("https://") {
+        fail(format!(
+            "ACCOUNTS_SERVICE_URL must use https:// (got {accounts_url})"
+        ));
+    }
+
+    // Trust our own certificate so a self-signed accounts service sharing it is accepted, without disabling verification
+    let cert_pem = std::fs::read(cert_path)
+        .unwrap_or_else(|e| fail(format!("Failed to read {cert_path}: {e}")));
+    let root = reqwest::Certificate::from_pem(&cert_pem)
+        .unwrap_or_else(|e| fail(format!("Invalid certificate {cert_path}: {e}")));
+    let http = reqwest::Client::builder()
+        .https_only(true)
+        .add_root_certificate(root)
+        .build()
+        .unwrap_or_else(|e| fail(format!("Failed to build HTTP client: {e}")));
+
+    let conn = db::open(DB_PATH).unwrap_or_else(|e| fail(format!("Failed to open {DB_PATH}: {e}")));
+
+    let state = AppState {
+        http,
+        accounts_url,
+        db: Arc::new(Mutex::new(conn)),
+    };
+    recurring::spawn_scheduler(state.clone());
+
+    let protected = Router::new()
+        .route("/logout", post(auth::logout))
+        .route(
+            "/bank-accounts",
+            post(banking::create_account).get(banking::list_accounts),
+        )
+        .route("/bank-accounts/{id}", delete(banking::delete_account))
+        .route("/bank-accounts/{id}/deposit", post(banking::deposit))
+        .route("/bank-accounts/{id}/withdraw", post(banking::withdraw))
+        .route(
+            "/bank-accounts/{id}/transactions",
+            get(banking::transactions),
+        )
+        .route("/transfers", post(banking::transfer))
+        .route(
+            "/recurring-payments",
+            post(recurring::create).get(recurring::list),
+        )
+        .route("/recurring-payments/{id}", delete(recurring::cancel))
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            auth::require_auth,
+        ));
 
     let app = Router::new()
-        .route("/register", post(handle_register_user_account))
-        .route("/login", post(handle_login_to_user_account))
-        .merge(protected_router);
+        .route("/register", post(auth::register))
+        .route("/login", post(auth::login))
+        .merge(protected)
+        .layer(middleware::from_fn(logging::log_requests))
+        .with_state(state.clone());
 
-    let config = RustlsConfig::from_pem_file(&args[1], &args[2])
+    let config = RustlsConfig::from_pem_file(cert_path, key_path)
         .await
-        .expect("Failed to load cert/key");
+        .unwrap_or_else(|e| fail(format!("Failed to load cert/key: {e}")));
 
     let addr = SocketAddr::from(([0, 0, 0, 0], PORT));
-    println!("Banking service listening on https://{addr}");
+    println!(
+        "Banking service listening on https://{addr} (accounts service: {})",
+        state.accounts_url
+    );
 
     axum_server::bind_rustls(addr, config)
         .serve(app.into_make_service())
         .await
-        .unwrap();
-}
-
-async fn handle_register_user_account(
-    Json(body): Json<AS_RegisterRequest>,
-) -> Result<(StatusCode, String), (StatusCode, &'static str)> {
-    let client = reqwest::Client::new();
-
-    let res = match client
-        .post("https://localhost:4000/v1/accounts")
-        .json(&serde_json::json!({
-            "email": body.email,
-            "password": body.password,
-            "displayName": body.displayName,
-        }))
-        .send()
-        .await
-    {
-        Ok(res) => res,
-        Err(e) => {
-            eprintln!("Request failed: {}", e);
-            return Err((StatusCode::BAD_REQUEST, "Request failed"));
-        }
-    };
-
-    let status =
-        StatusCode::from_u16(res.status().as_u16()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-    let text = res.text().await.unwrap_or_default();
-
-    Ok((status, text))
-}
-
-async fn handle_login_to_user_account(
-    Json(body): Json<AS_LoginRequest>,
-) -> Result<(StatusCode, String), (StatusCode, &'static str)> {
-    let client = reqwest::Client::new();
-
-    let res = match client
-        .post("https://localhost:4000/v1/auth/login")
-        .json(&serde_json::json!({
-            "email": body.email,
-            "password": body.password,
-        }))
-        .send()
-        .await
-    {
-        Ok(res) => res,
-        Err(e) => {
-            eprintln!("Request failed: {}", e);
-            return Err((StatusCode::BAD_REQUEST, "Request failed"));
-        }
-    };
-
-    let status =
-        StatusCode::from_u16(res.status().as_u16()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-    let text = res.text().await.unwrap_or_default();
-
-    Ok((status, text))
-}
-
-async fn handle_logout_from_user_account(
-    headers: HeaderMap,
-) -> Result<(StatusCode, String), (StatusCode, &'static str)> {
-    let res = reqwest::Client::new()
-        .post("https://localhost:4000/v1/auth/logout")
-        .header(
-            reqwest::header::AUTHORIZATION,
-            headers[AUTHORIZATION].as_bytes(),
-        )
-        .send()
-        .await
-        .map_err(|e| {
-            eprintln!("Request failed: {}", e);
-            (StatusCode::BAD_REQUEST, "Request failed")
-        })?;
-
-    let status =
-        StatusCode::from_u16(res.status().as_u16()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-    let text = res.text().await.unwrap_or_default();
-
-    Ok((status, text))
-}
-
-async fn handle_create_bank_account() {
-    todo!("Implement")
-}
-
-async fn handle_delete_bank_account() {
-    todo!("Implement")
-}
-
-async fn handle_transfer_funds_to() {
-    todo!("Implement")
-}
-
-async fn handle_withdraw_funds() {
-    todo!("Implement")
-}
-
-async fn handle_deposit_funds() {
-    todo!("Implement")
-}
-
-async fn handle_get_transaction_history() {
-    todo!("Implement")
-}
-
-async fn handle_setup_recurring_payment() {
-    // No data saving necessary
-    todo!("Implement")
-}
-
-async fn require_authorization_header(req: Request, next: Next) -> Response {
-    if !req.headers().contains_key(AUTHORIZATION) {
-        return (StatusCode::UNAUTHORIZED, "Missing Authorization header").into_response();
-    }
-    next.run(req).await
+        .unwrap_or_else(|e| fail(format!("Server error: {e}")));
 }
