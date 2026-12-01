@@ -119,6 +119,7 @@ print(resp.status_code, resp.json())   # 409 {'error': 'Insufficient funds.'}
 | `list_recurring_payments` | `200` | list of recurring payments |
 
 # UML sequence diagram
+<img width="656" height="391" alt="sequence_diagram" src="https://github.com/user-attachments/assets/0d60edb2-2e26-4670-8214-14d829ca834b" />
 
 # Testing
 
