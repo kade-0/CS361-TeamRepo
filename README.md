@@ -10,6 +10,6 @@ Sam - Worked on `analysis` and `reports`
 
 Garrett - Worked on `reports` and `accounts`
 
-Deon - Made the test code for `reports`. Will work on `banking` in a revision. Was sick and communicated with teammates.
+Deon - Worked on `banking` and made the test code for `reports`. Was sick and communicated with teammates at time of initial submission.
 
 ![Team Diagram Plan C](<Team Diagram – Plan C.png>)
