@@ -1,0 +1,29 @@
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#667085;--line:#e3e7ee;--accent:#1f7a4d;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.75rem 1.25rem;background:var(--accent);color:#fff}
+.brand{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:980px;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{margin:.2rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+input,select,button{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:6px}
+button{background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer}
+.mini{display:flex;gap:.4rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.results{list-style:none;padding:0}.results li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .9rem;margin:.4rem 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+caption{text-align:left;font-weight:600;padding:.4rem 0}
+th,td{padding:.5rem .7rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{background:#eef2f6;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
+tfoot th,tfoot td{font-weight:700;background:#f2faf5}
+details{margin:.5rem 0}summary{cursor:pointer;color:var(--accent)}
+.season{margin:1.5rem 0;padding-top:.5rem;border-top:2px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;display:flex;flex-direction:column}
+.tile span{font-size:.8rem;color:var(--muted)}.tile strong{font-size:1.4rem}.tile small{color:var(--muted)}
+.form i{font-style:normal;display:inline-block;width:1.5rem;height:1.5rem;line-height:1.5rem;text-align:center;border-radius:50%;color:#fff;font-size:.8rem;margin-right:.15rem}
+.fW{background:#1f7a4d}.fD{background:#98a2b3}.fL{background:var(--bad)}
+.error{color:var(--bad);font-weight:600}.empty{color:var(--muted)}

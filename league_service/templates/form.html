@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% macro team_row(t) %}
+<div class="row" id="team-{{ t.id }}"><input type="hidden" name="team_id" value="{{ t.id }}">
+  <label class="grow">Team name <input name="team_name" value="{{ t.name }}" maxlength="60" data-team></label></div>
+{% endmacro %}
+{% macro match_row(m) %}
+<div class="row match" id="match-{{ m.id }}"><input type="hidden" name="match_id" value="{{ m.id }}">
+  <label>Home team <input name="match_home" value="{{ m.home }}" list="team-list" maxlength="60"></label>
+  <label class="score">Score <input name="match_home_score" value="{{ m.home_score if m.home_score is not none else '' }}" inputmode="numeric" maxlength="2"></label>
+  <label class="score">Score <input name="match_away_score" value="{{ m.away_score if m.away_score is not none else '' }}" inputmode="numeric" maxlength="2"></label>
+  <label>Away team <input name="match_away" value="{{ m.away }}" list="team-list" maxlength="60"></label>
+  <label>Date <input name="match_date" type="date" value="{{ m.date }}"></label></div>
+{% endmacro %}
+{% macro player_row(p) %}
+<div class="row" id="player-{{ p.id }}"><input type="hidden" name="player_id" value="{{ p.id }}">
+  <label class="grow">Player <input name="player_name" value="{{ p.name }}" maxlength="60"></label>
+  <label>Team <input name="player_team" value="{{ p.team }}" list="team-list" maxlength="60"></label>
+  <label class="score">Goals <input name="player_goals" value="{{ p.goals if p.goals is not none and p.goals != 0 else '' }}" inputmode="numeric" placeholder="0"></label>
+  <label class="score">Assists <input name="player_assists" value="{{ p.assists if p.assists is not none and p.assists != 0 else '' }}" inputmode="numeric" placeholder="0"></label></div>
+{% endmacro %}
+{% block body %}
+<h1>{{ title }}</h1>
+{% if errors %}<section class="banner bad" role="alert"><strong>Please fix:</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></section>{% endif %}
+<form method="post" action="{{ action }}" id="league-form" data-focus="{{ focus }}">
+  <fieldset id="details"><legend>League details</legend>
+    <label>League name <input name="name" value="{{ d.name }}" maxlength="60" required></label>
+    <label>Location <input name="location" value="{{ d.location }}" maxlength="60"></label>
+    <label>Season <input name="season" value="{{ d.season }}" maxlength="20" placeholder="2026"></label>
+    <div class="row"><label class="score">Win pts <input name="pts_win" value="{{ d.points.win }}" inputmode="numeric"></label>
+      <label class="score">Draw pts <input name="pts_draw" value="{{ d.points.draw }}" inputmode="numeric"></label>
+      <label class="score">Loss pts <input name="pts_loss" value="{{ d.points.loss }}" inputmode="numeric"></label></div>
+  </fieldset>
+
+  <fieldset><legend>Teams</legend><div id="teams">{% for t in d.teams %}{{ team_row(t) }}{% endfor %}</div>
+    <button type="button" class="btn light" data-add="teams" data-template="tpl-team">+ Add team</button></fieldset>
+
+  <fieldset><legend>Matches <span class="muted small">(leave both scores blank for a match not yet played)</span></legend>
+    <div id="matches">{% for m in d.matches %}{{ match_row(m) }}{% endfor %}
+      {% for _ in range(3) %}{{ match_row({'id':'','home':'','away':'','home_score':none,'away_score':none,'date':''}) }}{% endfor %}</div>
+    <button type="button" class="btn light" data-add="matches" data-template="tpl-match">+ Add match</button></fieldset>
+
+  <fieldset><legend>Player stats <span class="muted small">(optional)</span></legend>
+    <div id="players">{% for p in d.players %}{{ player_row(p) }}{% endfor %}
+      {% for _ in range(2) %}{{ player_row({'id':'','name':'','team':'','goals':none,'assists':none}) }}{% endfor %}</div>
+    <button type="button" class="btn light" data-add="players" data-template="tpl-player">+ Add player</button></fieldset>
+
+  <datalist id="team-list">{% for t in d.teams if t.name %}<option value="{{ t.name }}">{% endfor %}</datalist>
+  <div class="actions">
+    {% if league %}<a class="btn light" href="{{ url_for('league_page', league_id=league.id) }}">Cancel</a>
+    <button class="btn">Review changes</button>{% else %}<button class="btn">Make League</button>{% endif %}
+  </div>
+</form>
+<template id="tpl-team">{{ team_row({'id':'','name':''}) }}</template>
+<template id="tpl-match">{{ match_row({'id':'','home':'','away':'','home_score':none,'away_score':none,'date':''}) }}</template>
+<template id="tpl-player">{{ player_row({'id':'','name':'','team':'','goals':none,'assists':none}) }}</template>
+<script src="{{ url_for('static', filename='form.js') }}"></script>
+{% endblock %}

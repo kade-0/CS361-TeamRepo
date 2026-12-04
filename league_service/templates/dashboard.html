@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Dashboard</h1>
+{% if not rows %}<p class="empty">No leagues yet. <a href="{{ url_for('import_form') }}">Import your first league.</a></p>
+{% else %}
+<div class="grid">
+{% for r in rows %}
+  <a class="card" href="{{ url_for('league_page', league_id=r.league.id) }}">
+    <h2>{{ r.league.name }}</h2>
+    <p class="muted">{{ r.league.location|dash }} · {{ r.league.season|dash }}</p>
+    <p>{{ r.league.teams|length }} teams · {{ r.league.matches|length }} matches</p>
+    {% if r.leader %}<p class="leader">Leader: <strong>{{ r.leader.team }}</strong> ({{ r.leader.points }} pts)</p>{% endif %}
+  </a>
+{% endfor %}
+</div>{% endif %}
+{% endblock %}

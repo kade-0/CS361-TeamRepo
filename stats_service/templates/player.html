@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ d.player.name }} – stats{% endblock %}
+{% macro row(label, r) %}
+<tr><th scope="row">{{ label }}</th><td>{{ r.appearances }}</td><td>{{ r.minutes }}</td><td>{{ r.goals }}</td><td>{{ r.assists }}</td>
+<td>{{ r.shots }} ({{ r.shots_on_target }})</td><td>{{ r.key_passes }}</td><td>{{ r.tackles }}</td>
+<td>{{ r.yellow_cards }}/{{ r.red_cards }}</td><td>{{ r.rating|dash }}</td></tr>
+{% endmacro %}
+{% block body %}
+<h1>{{ d.player.name }}</h1>
+<p class="muted">{{ d.player.position|dash }} · {{ d.player.nationality|dash }}{% if d.player.age %} · age {{ d.player.age }}{% endif %}</p>
+<div class="table-wrap"><table>
+  <caption>Season by season (all competitions)</caption>
+  <thead><tr><th>Season</th><th>Apps</th><th>Mins</th><th>Goals</th><th>Assists</th><th>Shots (on target)</th><th>Key passes</th><th>Tackles</th><th>Y/R cards</th><th>Rating</th></tr></thead>
+  <tbody>
+  {% for s in d.seasons %}{{ row(s.label ~ ' · ' ~ s.teams|join(', '), s.totals) }}{% endfor %}
+  </tbody>
+  <tfoot>{{ row('Total shown', d.career) }}</tfoot>
+</table></div>
+<p class="muted">Per 90 minutes, across the seasons shown: {{ d.career.goals_per_90|dash }} goals, {{ d.career.assists_per_90|dash }} assists.</p>
+{% for s in d.seasons if s.competitions|length > 1 %}
+<details><summary>{{ s.label }} split by club / competition</summary>
+<div class="table-wrap"><table><thead><tr><th>Club</th><th>Competition</th><th>Apps</th><th>Mins</th><th>Goals</th><th>Assists</th><th>Rating</th></tr></thead><tbody>
+{% for c in s.competitions %}<tr><th scope="row">{{ c.team }}</th><td>{{ c.league }}</td><td>{{ c.appearances }}</td><td>{{ c.minutes }}</td><td>{{ c.goals }}</td><td>{{ c.assists }}</td><td>{{ c.rating|dash }}</td></tr>{% endfor %}
+</tbody></table></div></details>
+{% endfor %}
+<p class="muted small">Loaded in {{ took }}s. Ratings are averaged weighted by minutes played.</p>
+{% endblock %}

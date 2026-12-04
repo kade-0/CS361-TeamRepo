@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_parts.html" import standings_table, fixture_list, player_table, edit_btn %}
+{% block title %}{{ l.name }}{% endblock %}
+{% block body %}
+{% if just_updated %}
+<section class="banner ok"><strong>Changes saved.</strong>
+  {% if l.last_changes %}<ul class="changes">{% for c in l.last_changes %}<li class="{{ c.kind }}">{{ c.text }}</li>{% endfor %}</ul>
+  {% else %}<span> Nothing was different from before.</span>{% endif %}</section>
+{% endif %}
+<h1>{{ l.name }} {{ edit_btn(True, l.id, 'details') }}</h1>
+<p class="muted">{{ l.location|dash }} · Season {{ l.season|dash }}</p>
+{{ standings_table(v.standings, l.points, True, l.id) }}
+{{ fixture_list(v.fixtures, True, l.id) }}
+{{ player_table(v.players, True, l.id) }}
+<p><a class="btn" href="{{ url_for('edit_form', league_id=l.id) }}">Edit everything</a></p>
+{% endblock %}

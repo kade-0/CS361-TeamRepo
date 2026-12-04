@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ d.team.name }} – stats{% endblock %}
+{% block body %}
+<h1>{{ d.team.name }}</h1>
+<p class="muted">{{ d.team.country|dash }}{% if d.team.founded %} · founded {{ d.team.founded }}{% endif %}</p>
+{% for s in d.seasons %}
+<section class="season">
+  <h2>{{ s.label }} <span class="muted">{{ s.league.name }}</span></h2>
+  <div class="tiles">
+    <div class="tile"><span>League position</span><strong>{{ s.standing.rank|dash if s.standing else 'n/a' }}</strong>{% if s.standing and s.standing.note %}<small>{{ s.standing.note }}</small>{% endif %}</div>
+    <div class="tile"><span>Points</span><strong>{{ s.standing.points|dash if s.standing else 'n/a' }}</strong></div>
+    <div class="tile"><span>Record (W-D-L)</span><strong>{{ s.wins }}-{{ s.draws }}-{{ s.losses }}</strong><small>{{ s.played }} played</small></div>
+    <div class="tile"><span>Goals for / against</span><strong>{{ s.goals_for }} / {{ s.goals_against }}</strong><small>{{ '%+d'|format(s.goal_difference) }} difference</small></div>
+    <div class="tile"><span>Goals per game</span><strong>{{ s.goals_for_per_game|dash }} / {{ s.goals_against_per_game|dash }}</strong><small>for / against</small></div>
+    <div class="tile"><span>xG per game</span><strong>{{ s.xg_per_game|dash }}</strong></div>
+    <div class="tile"><span>Clean sheets</span><strong>{{ s.clean_sheets }}</strong><small>failed to score {{ s.failed_to_score }}</small></div>
+    <div class="tile"><span>Recent form</span><strong class="form">{% for c in s.form %}<i class="f{{ c }}">{{ c }}</i>{% else %}n/a{% endfor %}</strong></div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th></th><th>Played</th><th>Wins</th><th>Goals for</th><th>Goals against</th></tr></thead><tbody>
+    <tr><th scope="row">Home</th><td>{{ s.home.played }}</td><td>{{ s.home.wins }}</td><td>{{ s.home.goals_for }}</td><td>{{ s.home.goals_against }}</td></tr>
+    <tr><th scope="row">Away</th><td>{{ s.away.played }}</td><td>{{ s.away.wins }}</td><td>{{ s.away.goals_for }}</td><td>{{ s.away.goals_against }}</td></tr>
+  </tbody></table></div>
+</section>
+{% endfor %}
+<p class="muted small">Loaded in {{ took }}s. “n/a” means the data source does not provide that figure.</p>
+{% endblock %}

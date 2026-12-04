@@ -55,3 +55,13 @@ if r.ok: print(r.json()["summary"])
 
 ## Joining events and players
 API-Football spells names differently across endpoints (`Joshua Kimmich` in events, `J. Kimmich` in players). Always join on `player_id` (and `team_id`), never on name. An id is `null` if the provider doesn't supply one. `leaders` entries also carry `player_id`.
+
+## Other microservices in this repo
+Each runs as its own process and never calls the others.
+| Service | Folder | Port | Start |
+|---|---|---|---|
+| Match analysis (this README) | repo root | 5001 | `python app.py` |
+| 3. Player & team statistics | `stats_service/` | 5002 | `python stats_service/stats_app.py` |
+| 4. Importing local league scores | `league_service/` | 5003 | `python league_service/league_app.py` |
+
+See `stats_service/README.md` and `league_service/README.md`. `python -m pytest` from the repo root runs all tests.

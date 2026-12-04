@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Search: {{ q }}{% endblock %}
+{% block body %}
+<h1>{{ kind|capitalize }} results for “{{ q }}”</h1>
+{% if not results %}<p class="empty">Nothing found. Check the spelling or try a shorter name.</p>
+{% else %}
+<ul class="results">
+{% for r in results %}
+  <li>{% if kind == 'player' %}<a href="{{ url_for('player_page', pid=r.id) }}">{{ r.name }}</a>
+      <span class="muted">{{ r.nationality|dash }}{% if r.age %}, age {{ r.age }}{% endif %}</span>
+      {% else %}<a href="{{ url_for('team_page', tid=r.id) }}">{{ r.name }}</a> <span class="muted">{{ r.country|dash }}</span>{% endif %}</li>
+{% endfor %}
+</ul>{% endif %}
+{% endblock %}

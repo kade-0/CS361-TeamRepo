@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Player &amp; team statistics</h1>
+<p class="muted">Current season {{ this_season|season_label }} and previous seasons. Data source: <strong>{{ source }}</strong>.</p>
+<div class="cards">
+  <form class="card" action="{{ url_for('search_page') }}" method="get">
+    <h2>Find a player</h2><input type="hidden" name="type" value="player">
+    <input name="q" minlength="3" required placeholder="e.g. Duarte" aria-label="Player name"><button>Search</button>
+  </form>
+  <form class="card" action="{{ url_for('search_page') }}" method="get">
+    <h2>Find a team</h2><input type="hidden" name="type" value="team">
+    <input name="q" minlength="3" required placeholder="e.g. Harbor" aria-label="Team name"><button>Search</button>
+  </form>
+</div>
+{% endblock %}

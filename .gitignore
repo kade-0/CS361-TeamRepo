@@ -9,3 +9,4 @@ tests/
 demo.py
 test_event_analysis.py
 mock_data.py
+league_service/data/

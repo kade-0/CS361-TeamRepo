@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_parts.html" import standings_table, fixture_list, player_table %}
+{% block title %}Preview{% endblock %}
+{% block body %}
+<h1>{% if mode == 'edit' %}Review your changes{% else %}Preview{% endif %}: {{ d.name }}</h1>
+<p class="muted">{{ d.location|dash }} · Season {{ d.season|dash }}</p>
+{% if mode == 'edit' %}
+<section class="banner"><h2>What you changed</h2>
+  {% if changes %}<ul class="changes">{% for c in changes %}<li class="{{ c.kind }}">{{ c.text }}</li>{% endfor %}</ul>
+  {% else %}<p class="empty">No changes. Everything matches what is saved.</p>{% endif %}
+  <p class="muted small">Check this list for typos before confirming.</p></section>
+{% endif %}
+<h2>How the league will look</h2>
+{{ standings_table(v.standings, d.points) }}
+{{ fixture_list(v.fixtures) }}
+{{ player_table(v.players) }}
+<div class="actions">
+  {% if mode == 'edit' %}
+  <form method="post" action="{{ url_for('edit_change', league_id=l.id) }}"><input type="hidden" name="draft" value='{{ draft_json|e }}'><button class="btn light">Keep editing</button></form>
+  <form method="post" action="{{ url_for('update_league', league_id=l.id) }}"><input type="hidden" name="draft" value='{{ draft_json|e }}'><button class="btn">Confirm changes</button></form>
+  {% else %}
+  <form method="post" action="{{ url_for('import_change') }}"><input type="hidden" name="draft" value='{{ draft_json|e }}'><button class="btn light">Change something</button></form>
+  <form method="post" action="{{ url_for('create_league') }}"><input type="hidden" name="draft" value='{{ draft_json|e }}'><button class="btn">Submit</button></form>
+  {% endif %}
+</div>
+{% endblock %}

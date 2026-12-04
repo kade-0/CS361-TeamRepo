@@ -1,0 +1,34 @@
+{# Shared by the league page, the import preview and the edit review, so every league looks the same. #}
+{% macro edit_btn(editable, league_id, focus) %}{% if editable %}<a class="edit" href="{{ url_for('edit_form', league_id=league_id, focus=focus) }}" aria-label="Edit">✎ Edit</a>{% endif %}{% endmacro %}
+
+{% macro standings_table(rows, points, editable=False, league_id=None) %}
+<div class="table-wrap"><table>
+  <caption>Standings</caption>
+  <thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th>{% if editable %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for r in rows %}<tr><td>{{ r.pos }}</td><th scope="row">{{ r.team }}</th><td>{{ r.played }}</td><td>{{ r.won }}</td><td>{{ r.drawn }}</td><td>{{ r.lost }}</td>
+    <td>{{ r.gf }}</td><td>{{ r.ga }}</td><td>{{ '%+d'|format(r.gd) }}</td><td><strong>{{ r.points }}</strong></td>
+    {% if editable %}<td>{{ edit_btn(editable, league_id, 'team-' ~ r.id) }}</td>{% endif %}</tr>{% endfor %}
+  </tbody></table></div>
+<p class="muted small">{{ points.win }} points for a win, {{ points.draw }} for a draw, {{ points.loss }} for a loss. Ties are broken by goal difference, then goals scored, then name.</p>
+{% endmacro %}
+
+{% macro fixture_list(f, editable=False, league_id=None) %}
+{% for title, items in (('Results', f.results), ('Upcoming matches', f.upcoming)) %}
+<h3>{{ title }}</h3>
+{% if not items %}<p class="empty">None yet.</p>{% else %}
+<ul class="fixtures">{% for m in items %}
+  <li><span class="date">{{ m.date|dash }}</span> <span class="home">{{ m.home }}</span>
+    <strong class="score">{% if m.home_score is not none and m.away_score is not none %}{{ m.home_score }} – {{ m.away_score }}{% else %}vs{% endif %}</strong>
+    <span class="away">{{ m.away }}</span> {{ edit_btn(editable, league_id, 'match-' ~ m.id) }}</li>{% endfor %}
+</ul>{% endif %}{% endfor %}
+{% endmacro %}
+
+{% macro player_table(players, editable=False, league_id=None) %}
+{% if players %}<div class="table-wrap"><table>
+  <caption>Player stats</caption>
+  <thead><tr><th>Player</th><th>Team</th><th>Goals</th><th>Assists</th>{% if editable %}<th></th>{% endif %}</tr></thead>
+  <tbody>{% for p in players %}<tr><th scope="row">{{ p.name }}</th><td>{{ p.team }}</td><td>{{ p.goals }}</td><td>{{ p.assists }}</td>
+    {% if editable %}<td>{{ edit_btn(editable, league_id, 'player-' ~ p.id) }}</td>{% endif %}</tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+{% endmacro %}
