@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% set nav = 'matches' %}
+{% block title %}Live matches – Soccer Hub{% endblock %}
+{% block body %}
+<h1>Live matches</h1>
+<form class="inline" method="get"><label>League contains <input name="league" value="{{ league }}" placeholder="e.g. Premier"></label><button>Filter</button></form>
+{% if err %}<p class="warn">{{ err }}</p>
+{% elif not matches %}<p class="muted">No live matches{% if league %} for “{{ league }}”{% endif %}.</p>
+{% else %}<div class="cards">{% for m in matches %}
+  <a class="card match" href="/matches/{{ m.id }}"><span class="muted">{{ m.league }}</span>
+    <span class="teams">{{ m.home }} <strong>{{ m.home_score }}–{{ m.away_score }}</strong> {{ m.away }}</span>
+    <span class="muted">{{ m.minute }}' · {{ m.status }}</span></a>{% endfor %}</div>{% endif %}
+<p class="muted small">This page refreshes every 30 seconds.</p>
+{% endblock %}

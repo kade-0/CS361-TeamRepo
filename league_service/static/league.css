@@ -35,3 +35,8 @@ label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:
 .changes{margin:.4rem 0;padding-left:1.2rem}
 .changes .added::marker{content:"+ ";color:var(--ok)}.changes .removed::marker{content:"− ";color:var(--bad)}.changes .changed::marker{content:"~ ";color:var(--accent)}
 @media(max-width:600px){.fixtures li{grid-template-columns:1fr 3.5rem 1fr}.fixtures .date,.fixtures .edit{grid-column:1/-1}}
+
+.embedded .top{display:none}
+.import-bar{margin:.5rem 0 1rem}
+
+thead th:nth-child(2){text-align:left}

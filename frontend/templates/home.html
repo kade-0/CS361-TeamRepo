@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set nav = 'home' %}
+{% block body %}
+<h1>Soccer Hub</h1>
+<p class="muted">Live matches, player and team stats, leaderboards and local leagues in one place.</p>
+
+<section class="status" aria-label="Service status">
+{% for s in status %}<div class="pill {{ 'up' if s.up else 'down' }}"><span class="dot"></span><strong>{{ s.label }}</strong>
+  <small>{{ 'online' if s.up else 'offline' }}{% if s.source %} · {{ s.source }}{% endif %}</small></div>{% endfor %}
+</section>
+
+<div class="cols">
+  <section class="panel"><h2>Live now</h2>
+    {% if live_err %}<p class="warn">{{ live_err }}</p>
+    {% elif not live %}<p class="muted">No live matches right now.</p>
+    {% else %}<ul class="list">{% for m in live %}<li><a href="/matches/{{ m.id }}"><span class="muted">{{ m.league }} · {{ m.minute }}'</span><br>
+      {{ m.home }} <strong>{{ m.home_score }}–{{ m.away_score }}</strong> {{ m.away }}</a></li>{% endfor %}</ul>{% endif %}
+    <a class="more" href="/matches">All live matches →</a></section>
+
+  <section class="panel"><h2>Top scorers {% if board %}<span class="muted small">{{ board.league.name }} {{ board.season_label }}</span>{% endif %}</h2>
+    {% if board_err %}<p class="warn">{{ board_err }}</p>
+    {% elif not board.leaders %}<p class="muted">No data yet.</p>
+    {% else %}<ol class="list ranked">{% for r in board.leaders %}<li value="{{ r.rank }}"><a href="{{ stats_link('players', r.player_id) }}">{{ r.name }}</a>
+      <span class="muted">{{ r.team }}</span><strong>{{ r.value }}</strong></li>{% endfor %}</ol>{% endif %}
+    <a class="more" href="/leaderboard">Full leaderboard →</a></section>
+
+  <section class="panel"><h2>Local leagues</h2>
+    {% if leagues_err %}<p class="warn">{{ leagues_err }}</p>
+    {% elif not leagues %}<p class="muted">No local leagues yet.</p>
+    {% else %}<ul class="list">{% for l in leagues %}<li><a href="/leagues?path=/leagues/{{ l.id }}">{{ l.name }}</a>
+      <span class="muted">{{ l.location|dash }} · {{ l.teams }} teams</span></li>{% endfor %}</ul>{% endif %}
+    <a class="more" href="/leagues?path=/import">Import a league →</a></section>
+
+  <section class="panel"><h2>Look someone up</h2>
+    <form action="/stats" method="get"><input type="hidden" name="path" value="/">
+      <p class="muted">Search players and teams, season by season.</p><button>Open player &amp; team stats</button></form></section>
+</div>
+{% endblock %}

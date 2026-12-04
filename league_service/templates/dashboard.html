@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
 <h1>Dashboard</h1>
+<p class="import-bar"><a class="btn" href="{{ url_for('import_form') }}">Import league</a></p>
 {% if not rows %}<p class="empty">No leagues yet. <a href="{{ url_for('import_form') }}">Import your first league.</a></p>
 {% else %}
 <div class="grid">

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if refresh %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}
+  <title>{% block title %}Soccer Hub{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">⚽ Soccer Hub</a>
+    <nav>
+      {% for href, label, key in (('/', 'Home', 'home'), ('/matches', 'Live matches', 'matches'), ('/stats', 'Player & team stats', 'stats'),
+                                  ('/leaderboard', 'Leaderboard', 'board'), ('/leagues', 'Local leagues', 'leagues')) %}
+      <a href="{{ href }}" class="{{ 'on' if nav == key }}">{{ label }}</a>{% endfor %}
+    </nav>
+  </header>
+  {% block main %}<main>{% block body %}{% endblock %}</main>{% endblock %}
+</body>
+</html>

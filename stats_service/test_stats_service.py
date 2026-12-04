@@ -41,12 +41,12 @@ def test_team_season_derived_numbers():
 
 # ---------- player pages ----------
 def test_player_page_shows_current_and_previous_season(client):
-    r = client.get("/players/9001")
+    r = client.get("/players/101")
     assert r.status_code == 200 and b"2026/27" in r.data and b"2025/26" in r.data and b"2024/25" not in r.data
 
 
 def test_player_totals_match_source(client):
-    d = client.get("/api/players/9001?seasons=3").get_json()
+    d = client.get("/api/players/101?seasons=3").get_json()
     assert [s["label"] for s in d["seasons"]] == ["2026/27", "2025/26", "2024/25"]
     assert [s["totals"]["goals"] for s in d["seasons"]] == [10, 19, 15] and d["career"]["goals"] == 44
     assert d["seasons"][2]["teams"] == ["Ridgeline SC", "Harbor FC"]      # mid-season transfer is summed, not lost
@@ -58,8 +58,8 @@ def test_player_with_no_stats_is_404(client):
 
 
 def test_seasons_parameter_validated(client):
-    assert client.get("/players/9001?seasons=0").status_code == 400
-    assert client.get("/api/players/9001?seasons=abc").get_json()["error"]["code"] == "bad_parameter"
+    assert client.get("/players/101?seasons=0").status_code == 400
+    assert client.get("/api/players/101?seasons=abc").get_json()["error"]["code"] == "bad_parameter"
 
 
 # ---------- team pages ----------
@@ -82,7 +82,7 @@ def test_unknown_team_is_404(client):
 
 # ---------- search / misc ----------
 def test_search_finds_player_and_team(client):
-    assert client.get("/api/search?type=player&q=duarte").get_json()["results"][0]["id"] == 9001
+    assert client.get("/api/search?type=player&q=duarte").get_json()["results"][0]["id"] == 101
     assert client.get("/api/search?type=team&q=harbor").get_json()["results"][0]["id"] == 700
     assert b"Nothing found" in client.get("/search?type=team&q=zzzz").data
 
@@ -92,7 +92,8 @@ def test_search_validation(client):
 
 
 def test_html_escaping(client):
-    assert b"<script>" not in client.get("/search?type=player&q=%3Cscript%3E").data
+    page = client.get("/search?type=player&q=%3Cscript%3Ealert(1)%3C/script%3E").data
+    assert b"<script>alert" not in page and b"&lt;script&gt;alert" in page
 
 
 def test_health(client):

@@ -18,12 +18,10 @@ python -m pytest            # 27 tests, no network or key needed
 | `/v1/matches/live` | `league` (optional, name substring) | `{count, matches:[{id, league, home, away, home_score, away_score, minute, status}]}` |
 | `/v1/matches/{id}/analysis` | `id` in path (required) | `{match, statistics_available, teams:{home,away}, dominance, key_moments[], summary}` |
 | `/v1/matches/{id}/players` | `id` in path; `team` (exact name), `player_id` (integer), `sort` (rating/goals/key_passes/shots, default rating), `limit` (1-50, default 10) optional | `{match_id, count, sorted_by, leaders, players:[...]}` |
-| `/v1/matches/{id}/dashboard` | `id` in path (required) | `{match:{id, league, status, minute, extra, clock, home, away, home_score, away_score}, count, events:[{index, clock, minute, extra, team, team_id, type, detail, player, player_id}]}` |
 | `/v1/matches/{id}/events` | `id` in path; `type` (goal/card/substitution/var/other), `team` (exact name), `player_id` (integer) optional | `{match_id, count, events:[{minute, extra, clock, team, team_id, player, player_id, assist, assist_id, type, detail}]}` |
 
 `teams.home/away` contain: `possession, shots_total, shots_on_target, shots_off_target, shots_blocked, shot_accuracy, passes_total, passes_accurate, pass_accuracy, fouls, corners, yellow_cards, red_cards, saves, xg` (`xg` is null when the provider has none).
 `players[]` each have: `player_id, name, team_id, team, position, minutes, rating, goals, assists, shots_total, shots_on_target, shot_accuracy, key_passes, passes_total, duels_total, duels_won, duel_win_rate, dribbles_attempted, dribbles_success, dribble_success_rate, tackles, interceptions, fouls_committed, fouls_drawn, yellow_cards, red_cards`. Players who did not play are omitted; `rating` is null if unrated. `leaders` names the standout player for rating, goals, assists, key_passes, shots, tackles, duel_win_rate (min 5 duels) and dribble_success_rate (min 3 dribbles); a leader is null if nobody qualifies.
-`dashboard.events` is newest first, so a new feed event appears at the top. `index` is the event's chronological position and never changes.
 `dominance`: `{home_share, away_share, verdict: home|away|balanced, method}`.
 
 ## Errors
@@ -58,12 +56,15 @@ if r.ok: print(r.json()["summary"])
 ## Joining events and players
 API-Football spells names differently across endpoints (`Joshua Kimmich` in events, `J. Kimmich` in players). Always join on `player_id` (and `team_id`), never on name. An id is `null` if the provider doesn't supply one. `leaders` entries also carry `player_id`.
 
-## Other microservices in this repo
-Each runs as its own process and never calls the others.
+## The whole platform
+Each service runs as its own process and **never calls the others**. The front end is the only thing connected to all of them.
+
 | Service | Folder | Port | Start |
 |---|---|---|---|
+| Front end (Soccer Hub) | `frontend/` | 5000 | `python frontend/portal_app.py` |
 | Match analysis (this README) | repo root | 5001 | `python app.py` |
 | 3. Player & team statistics | `stats_service/` | 5002 | `python stats_service/stats_app.py` |
 | 4. Importing local league scores | `league_service/` | 5003 | `python league_service/league_app.py` |
+| 7. Leaderboard | `board_service/` | 5004 | `python board_service/board_app.py` |
 
-See `stats_service/README.md` and `league_service/README.md`. `python -m pytest` from the repo root runs all tests.
+**Easiest:** `python run_all.py`, then open http://127.0.0.1:5000. See each folder's README. `python -m pytest` from the repo root runs every test.

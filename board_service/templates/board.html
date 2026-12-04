@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ d.title }} – {{ d.league.name }}{% endblock %}
+{% block body %}
+<form class="controls" method="get" action="{{ url_for('page') }}">
+  <label>Ranking <select name="stat">{% for k, s in stats.items() %}<option value="{{ k }}" {{ 'selected' if k == d.stat }}>{{ s.title }}</option>{% endfor %}</select></label>
+  <label>League <select name="league">{% for k, n in leagues.items() %}<option value="{{ k }}" {{ 'selected' if k == d.league.id }}>{{ n }}</option>{% endfor %}</select></label>
+  <label>Season <select name="season">{% for y in seasons %}<option value="{{ y }}" {{ 'selected' if y == d.season }}>{{ y|season_label }}</option>{% endfor %}</select></label>
+  <button>Display leaderboard</button>
+</form>
+<h1>{{ d.title }} <span class="muted">{{ d.league.name }} · {{ d.season_label }}</span></h1>
+{% if not d.leaders %}<p class="empty">No data for this league and season.</p>{% else %}
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Apps</th><th class="{{ 'hl' if d.stat == 'goals' }}">Goals</th><th class="{{ 'hl' if d.stat == 'assists' }}">Assists</th></tr></thead>
+  <tbody>{% for r in d.leaders %}
+    <tr><td class="rank r{{ r.rank if r.rank <= 3 }}">{{ r.rank }}</td>
+      <th scope="row">{% if player_url(r.player_id) %}<a href="{{ player_url(r.player_id) }}" target="_top">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</th>
+      <td>{{ r.team }}</td><td>{{ r.appearances }}</td>
+      <td class="{{ 'hl' if d.stat == 'goals' }}">{{ r.goals }}</td><td class="{{ 'hl' if d.stat == 'assists' }}">{{ r.assists }}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+<p class="muted small">Sorted highest to lowest; players level on the {{ d.stat }} share a rank. Data source: {{ d.source }}. Updated {{ d.as_of }} (UTC).</p>
+{% endblock %}

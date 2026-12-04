@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set nav = 'matches' %}
+{% block title %}{{ a.match.home }} v {{ a.match.away }} – Soccer Hub{% endblock %}
+{% block body %}
+<p><a href="/matches">← Live matches</a></p>
+<p class="muted">{{ a.match.league }} · {{ a.match.minute }}' · {{ a.match.status }}</p>
+<h1 class="scoreline">{{ a.match.home }} <span>{{ a.match.home_score }}–{{ a.match.away_score }}</span> {{ a.match.away }}</h1>
+<p>{{ a.summary }}</p>
+
+{% if a.statistics_available %}
+<section class="panel"><h2>Who is on top</h2>
+  <div class="bar" role="img" aria-label="Home {{ a.dominance.home_share }} percent, away {{ a.dominance.away_share }} percent">
+    <span class="h" style="width:{{ a.dominance.home_share }}%">{{ a.dominance.home_share|round|int }}%</span>
+    <span class="a" style="width:{{ a.dominance.away_share }}%">{{ a.dominance.away_share|round|int }}%</span></div>
+  <p class="muted small">{{ a.dominance.method }}</p>
+  {% set h, w = a.teams.home, a.teams.away %}
+  <div class="table-wrap"><table class="compare"><thead><tr><th>{{ h.name or a.match.home }}</th><th></th><th>{{ w.name or a.match.away }}</th></tr></thead><tbody>
+    {% for label, key, suffix in (('Possession','possession','%'),('Shots','shots_total',''),('On target','shots_on_target',''),('Pass accuracy','pass_accuracy','%'),
+                                  ('Corners','corners',''),('Fouls','fouls',''),('Yellow cards','yellow_cards',''),('Red cards','red_cards',''),('xG','xg','')) %}
+    <tr><td>{{ h[key]|dash(suffix) }}</td><th>{{ label }}</th><td>{{ w[key]|dash(suffix) }}</td></tr>{% endfor %}
+  </tbody></table></div></section>
+{% else %}<p class="muted">Detailed team statistics are not available for this match.</p>{% endif %}
+
+<section class="panel"><h2>Key moments</h2>
+  {% if events_err %}<p class="warn">{{ events_err }}</p>
+  {% elif not events %}<p class="muted">No goals, cards or VAR decisions yet.</p>
+  {% else %}<ol class="timeline">{% for e in events %}<li><strong>{{ e.clock }}</strong> {{ e.headline }}
+    {% if e.insights %}<ul>{% for line in e.insights %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ol>{% endif %}</section>
+
+<section class="panel"><h2>Players</h2>
+  {% if players_err %}<p class="warn">{{ players_err }}</p>
+  {% elif not players %}<p class="muted">No player data for this match.</p>
+  {% else %}<div class="table-wrap"><table><thead><tr><th>Player</th><th>Team</th><th>Pos</th><th>Min</th><th>Rating</th><th>G</th><th>A</th><th>Shots</th><th>Key passes</th></tr></thead><tbody>
+    {% for p in players %}<tr><th scope="row">{% if p.player_id %}<a href="{{ stats_link('players', p.player_id) }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</th>
+      <td class="l">{% if p.team_id %}<a href="{{ stats_link('teams', p.team_id) }}">{{ p.team }}</a>{% else %}{{ p.team }}{% endif %}</td>
+      <td>{{ p.position|dash }}</td><td>{{ p.minutes }}</td><td>{{ p.rating|dash }}</td><td>{{ p.goals }}</td><td>{{ p.assists }}</td><td>{{ p.shots_total }}</td><td>{{ p.key_passes }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="muted small">Click a player or team for season-by-season stats.</p>{% endif %}</section>
+{% endblock %}

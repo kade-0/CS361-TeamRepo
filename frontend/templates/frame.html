@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} – Soccer Hub{% endblock %}
+{% block main %}
+{% if src %}
+<div class="framebar"><strong>{{ title }}</strong><a href="{{ open_url }}" target="_blank" rel="noopener">Open in its own tab ↗</a></div>
+<iframe class="frame" src="{{ src }}" title="{{ title }}"></iframe>
+{% else %}
+<main><h1>{{ title }}</h1>
+  <div class="offline"><p class="warn"><strong>{{ svc.label }} is not running.</strong></p>
+    <p>Start it from the repo folder, then reload this page:</p><pre>{{ svc.start }}</pre>
+    <p class="muted small">Expected at {{ svc.url }}. Everything else on this site keeps working.</p></div></main>
+{% endif %}
+{% endblock %}

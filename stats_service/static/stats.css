@@ -27,3 +27,5 @@ details{margin:.5rem 0}summary{cursor:pointer;color:var(--accent)}
 .form i{font-style:normal;display:inline-block;width:1.5rem;height:1.5rem;line-height:1.5rem;text-align:center;border-radius:50%;color:#fff;font-size:.8rem;margin-right:.15rem}
 .fW{background:#1f7a4d}.fD{background:#98a2b3}.fL{background:var(--bad)}
 .error{color:var(--bad);font-weight:600}.empty{color:var(--muted)}
+
+.embedded .top{display:none}

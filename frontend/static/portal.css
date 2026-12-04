@@ -1,0 +1,43 @@
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2430;--muted:#667085;--line:#e3e7ee;--accent:#14532d;--link:#1f5fbf;--bad:#b42318;--ok:#1f7a4d}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;padding:.6rem 1.25rem;background:var(--accent)}
+.brand{color:#fff;font-weight:800;text-decoration:none;font-size:1.15rem}
+nav{display:flex;flex-wrap:wrap;gap:.25rem}
+nav a{color:#d1fae5;text-decoration:none;padding:.35rem .75rem;border-radius:999px}
+nav a:hover{background:rgba(255,255,255,.12)}nav a.on{background:#fff;color:var(--accent);font-weight:600}
+main{width:100%;max-width:1040px;margin:0 auto;padding:1.5rem 1rem 3rem}
+a{color:var(--link)}h1{margin:.2rem 0 .4rem}h2{font-size:1.1rem;margin:.2rem 0 .6rem}
+.muted{color:var(--muted)}.small{font-size:.85rem}.warn{color:var(--bad)}
+button{font:inherit;padding:.5rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff;cursor:pointer}
+input{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:6px}
+.inline{display:flex;gap:.6rem;align-items:flex-end;margin:.5rem 0 1rem}.inline label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted)}
+.status{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.pill{display:flex;align-items:center;gap:.5rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.3rem .9rem}
+.pill small{color:var(--muted)}.dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--bad)}.pill.up .dot{background:var(--ok)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin:1rem 0}
+.cols .panel{margin:0;display:flex;flex-direction:column}
+.list{list-style:none;padding:0;margin:0 0 .6rem}.list li{padding:.4rem 0;border-bottom:1px solid var(--line)}
+.list a{text-decoration:none}.ranked{padding-left:1.4rem;list-style:decimal}.ranked li{display:flex;gap:.6rem;align-items:baseline}
+.ranked .muted{flex:1}.more{margin-top:auto;font-weight:600;text-decoration:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:.2rem}
+.card:hover{border-color:var(--accent)}.teams{font-size:1.05rem}
+.scoreline span{background:var(--accent);color:#fff;border-radius:8px;padding:0 .6rem;margin:0 .3rem}
+.bar{display:flex;height:2rem;border-radius:8px;overflow:hidden;color:#fff;font-weight:700;margin:.5rem 0}
+.bar span{display:flex;align-items:center;padding:0 .6rem}.bar .h{background:#14532d}.bar .a{background:#1d4ed8;justify-content:flex-end}
+.table-wrap{overflow-x:auto;margin:.8rem 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{padding:.45rem .7rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}thead th{background:#eef2f6;font-size:.8rem;text-transform:uppercase}
+.compare td,.compare th{text-align:center}.compare tbody th{color:var(--muted);font-weight:500}
+.timeline{padding-left:1.2rem}.timeline ul{color:var(--muted);margin:.2rem 0 .6rem}
+.framebar{display:flex;justify-content:space-between;padding:.4rem 1.25rem;background:#fff;border-bottom:1px solid var(--line)}
+.frame{flex:1;width:100%;border:0;background:#fff;min-height:70vh}
+.offline{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:8px;padding:1rem 1.2rem}
+pre{background:#10231a;color:#d1fae5;padding:.7rem 1rem;border-radius:8px;overflow-x:auto}
+.list .muted{display:block;font-size:.85rem}.ranked .muted{display:inline;font-size:1rem}
+.compare thead th,.compare th:first-child,.compare td:first-child{text-align:center}
+td.l{text-align:left}
