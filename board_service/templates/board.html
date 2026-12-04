@@ -8,7 +8,8 @@
   <button>Display leaderboard</button>
 </form>
 <h1>{{ d.title }} <span class="muted">{{ d.league.name }} · {{ d.season_label }}</span></h1>
-{% if not d.leaders %}<p class="empty">No data for this league and season.</p>{% else %}
+{% if d.notice %}<p class="notice" role="alert">{{ d.notice }} Choose a different season above.</p>
+{% elif not d.leaders %}<p class="empty">No data for this league and season.</p>{% else %}
 <div class="table-wrap"><table>
   <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Apps</th><th class="{{ 'hl' if d.stat == 'goals' }}">Goals</th><th class="{{ 'hl' if d.stat == 'assists' }}">Assists</th></tr></thead>
   <tbody>{% for r in d.leaders %}

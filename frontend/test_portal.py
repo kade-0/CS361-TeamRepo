@@ -143,3 +143,13 @@ def test_leaderboard_numbers_match_the_stats_service(clients):
     for r in board:
         season = clients["stats"].get(f"/api/players/{r['player_id']}?seasons=1").get_json()["seasons"][0]
         assert season["totals"]["goals"] == r["goals"] and season["totals"]["assists"] == r["assists"], r["name"]
+
+
+def test_portal_shows_the_services_own_error_message(monkeypatch):
+    import portal_app
+    class R:
+        status_code = 403
+        def json(self): return {"error": {"code": "plan_limit", "message": "Your plan cannot access season 2026."}}
+    monkeypatch.setattr(portal_app.requests, "get", lambda *a, **k: R())
+    page = create_app().test_client().get("/").data.decode()
+    assert "Your plan cannot access season 2026." in page

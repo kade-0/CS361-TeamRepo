@@ -22,7 +22,13 @@ class BadParameter(Exception):
 def create_app(provider=None, season=None, player_url=None):
     app = Flask(__name__)
     prov = provider or get_provider()
-    this_season = season or min(current_season(), prov.latest_season or 9999)
+    env_season = os.environ.get("SEASON", "").strip()
+    if season:
+        this_season = season
+    elif prov.latest_season is None and env_season.isdigit():     # live data only: lets a free plan default to an allowed season
+        this_season = int(env_season)
+    else:
+        this_season = min(current_season(), prov.latest_season or 9999)
     link = player_url or os.environ.get("PLAYER_URL_TEMPLATE", DEFAULT_PLAYER_URL)
     app.jinja_env.globals["player_url"] = lambda pid: link.replace("{id}", str(int(pid))) if pid else None
     app.jinja_env.filters["season_label"] = season_label
@@ -80,7 +86,16 @@ def create_app(provider=None, season=None, player_url=None):
 
     @app.get("/")
     def page():
-        data = build(*read_args())
+        args = read_args()
+        try:
+            data = build(*args)
+        except ProviderError as e:
+            if e.code != "plan_limit":
+                raise
+            stat, league, yr, _ = args       # keep the controls so the person can pick another season
+            data = {"stat": stat, "title": STATS[stat]["title"], "league": {"id": league, "name": prov.leagues[league]},
+                    "season": yr, "season_label": season_label(yr), "count": 0, "leaders": [], "notice": e.message,
+                    "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"), "source": prov.name}
         return render_template("board.html", d=data, stats=STATS, leagues=prov.leagues,
                                seasons=range(this_season, max(this_season - 6, 1999), -1))
 

@@ -150,3 +150,21 @@ def test_get_provider_falls_back_to_mock(monkeypatch):
     assert get_provider().name == "mock"
     monkeypatch.setenv("API_FOOTBALL_KEY", "real"); monkeypatch.setenv("USE_MOCK", "0")
     assert get_provider().name == "api-football"
+
+
+def test_season_env_sets_default_for_live_source_only(monkeypatch):
+    def Live():
+        p = MockProvider(); p.latest_season = None     # behaves like the live source for season handling
+        return p
+    monkeypatch.setenv("SEASON", "2023")
+    assert create_app(Live()).test_client().get("/health").get_json()["current_season"] == 2023
+    assert create_app(MockProvider()).test_client().get("/health").get_json()["current_season"] == 2026
+
+
+def test_not_found_on_live_source_mentions_free_plan_hint():
+    def Live():
+        p = MockProvider(); p.latest_season = None     # behaves like the live source for season handling
+        return p
+    msg = create_app(Live(), season=2026).test_client().get("/api/players/1").get_json()["error"]["message"]
+    assert "SEASON=2023" in msg
+    assert "SEASON=2023" not in create_app(MockProvider(), season=2026).test_client().get("/api/players/1").get_json()["error"]["message"]

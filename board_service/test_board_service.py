@@ -127,7 +127,6 @@ def test_api_provider_errors():
     with pytest.raises(ProviderError) as e:
         ApiFootball("k", session=FakeSession({"errors": {"rateLimit": "Too many requests"}, "response": []})).top("goals", 39, 2026)
     assert e.value.status == 429
-    assert ApiFootball("k", session=FakeSession({"errors": {"plan": "Free plans do not have access"}, "response": []})).top("goals", 39, 2026) == []
 
 
 def test_provider_error_is_returned_as_json():
@@ -144,3 +143,40 @@ def test_real_provider_has_six_leagues_and_mock_fallback(monkeypatch):
     assert p.name == "api-football" and len(p.leagues) == 6
     monkeypatch.setenv("USE_MOCK", "1")
     assert get_provider().name == "mock"
+
+
+PLAN_MSG = {"errors": {"plan": "Free plans do not have access to this season, try from 2021 to 2023."}, "response": []}
+
+
+def test_plan_limit_is_an_explained_error_not_an_empty_table():
+    with pytest.raises(ProviderError) as e:
+        ApiFootball("k", session=FakeSession(PLAN_MSG)).top("goals", 39, 2026)
+    assert e.value.code == "plan_limit" and "season 2026" in e.value.message and "2021 to 2023" in e.value.message
+
+
+class PlanLimited(MockProvider):
+    def __init__(self):
+        super().__init__()
+        self.latest_season = None      # behaves like the live source for season handling
+
+    def top(self, stat, league, season):
+        if season > 2023:
+            return ApiFootball("k", session=FakeSession(PLAN_MSG)).top(stat, league, season)
+        return super().top(stat, league, 2025)
+
+
+def test_page_explains_plan_limit_and_keeps_the_controls():
+    r = create_app(PlanLimited(), season=2026).test_client().get("/")
+    page = r.data.decode()
+    assert r.status_code == 200 and "cannot access season 2026" in page and "Choose a different season" in page and "Display leaderboard" in page
+
+
+def test_api_returns_403_json_for_plan_limit():
+    r = create_app(PlanLimited(), season=2026).test_client().get("/api/leaderboard")
+    assert r.status_code == 403 and r.get_json()["error"]["code"] == "plan_limit"
+
+
+def test_season_env_sets_default_for_live_source_only(monkeypatch):
+    monkeypatch.setenv("SEASON", "2023")
+    assert create_app(PlanLimited()).test_client().get("/health").get_json()["current_season"] == 2023
+    assert create_app(MockProvider()).test_client().get("/health").get_json()["current_season"] == 2026     # mock ignores it

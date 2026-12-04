@@ -55,7 +55,11 @@ def create_app(fetch=None, urls=None):
         except requests.RequestException:
             raise ServiceError(f"{SERVICES[service][0]} is not reachable.")
         if r.status_code != 200:
-            raise ServiceError(f"{SERVICES[service][0]} returned HTTP {r.status_code}.", r.status_code)
+            try:
+                detail = r.json()["error"]["message"]
+            except (ValueError, KeyError, TypeError):
+                detail = f"returned HTTP {r.status_code}."
+            raise ServiceError(f"{SERVICES[service][0]}: {detail}", r.status_code)
         return r.json()
 
     get = fetch or http_fetch

@@ -68,3 +68,6 @@ Each service runs as its own process and **never calls the others**. The front e
 | 7. Leaderboard | `board_service/` | 5004 | `python board_service/board_app.py` |
 
 **Easiest:** `python run_all.py`, then open http://127.0.0.1:5000. See each folder's README. `python -m pytest` from the repo root runs every test.
+
+## Using the live API on a free plan
+API-Football's free plan only covers older seasons (about 2021 to 2023). Add `SEASON=2023` to `.env` so the stats and leaderboard services default to an allowed season. Without it they ask for the current season and the API refuses. Leaderboard shows a notice; stats shows "no statistics found". Use `USE_MOCK=1` for built-in demo data instead.

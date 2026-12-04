@@ -17,3 +17,4 @@ thead th{background:#fbf3e4;font-size:.8rem;text-transform:uppercase}
 td.rank{text-align:center;font-weight:700;width:3rem}.r1{color:#b7791f}.r2{color:#667085}.r3{color:#9c5a2a}
 .hl{background:#fff8e8;font-weight:700}
 a{color:#1f5fbf}
+.notice{background:#fff4e5;border:1px solid #f5c542;border-left:5px solid #f5a000;border-radius:8px;padding:.7rem 1rem}

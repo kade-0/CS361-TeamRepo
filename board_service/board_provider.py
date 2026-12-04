@@ -43,8 +43,9 @@ class ApiFootball:
                 raise ProviderError("rate_limited", "API-Football request limit reached. Try again later.", 429)
             if "token" in text or "key" in text:
                 raise ProviderError("upstream_auth", "API-Football rejected the configured API key.", 502)
-            if "plan" in text:
-                return []
+            if "plan" in text:      # e.g. the free plan only covers older seasons: say so instead of showing an empty table
+                detail = " ".join(str(v) for v in errors.values()) if isinstance(errors, dict) else str(errors)
+                raise ProviderError("plan_limit", f"Your API-Football plan cannot access season {params.get('season')}. {detail}", 403)
             raise ProviderError("upstream_error", "API-Football reported an error.", 502)
         resp = data.get("response", [])
         self._cache[cache_key] = (time.time() + self._ttl, resp)

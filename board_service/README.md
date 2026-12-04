@@ -26,3 +26,9 @@ Open the page, choose ranking / league / season and press **Display leaderboard*
 - **Latest data:** cached for only 60 seconds (`BOARD_CACHE_TTL`); every response says when it was produced (`as_of`).
 - Players with 0 of the stat are left out. API-Football returns at most the top 20, so `limit` above 20 still gives up to 20.
 - The old "I am logged in" condition was dropped: this repo has no accounts.
+
+## If the leaderboard is empty or shows a notice
+- **API-Football's free plan only covers older seasons** (currently about 2021 to 2023). Asking for a newer one now shows a yellow notice with the API's own message instead of an empty table (JSON: HTTP 403, code `plan_limit`).
+- To make the older season the default, add this line to `.env` and restart: `SEASON=2023`. (Only used with the live API; the mock data ignores it.) The stats service reads the same setting.
+- Check your key directly: open `http://127.0.0.1:5004/api/leaderboard?season=2023`. A JSON `error` tells you what is wrong (`upstream_auth` = bad key, `rate_limited` = daily limit reached).
+- To see the page working with no API at all, start with `USE_MOCK=1`.
