@@ -1,5 +1,4 @@
-"""Microservice 3: player and team statistics. Serves HTML pages (and the same data as JSON under /api).
-Runs as its own process (default port 5002) and does not call any other microservice. See README.md."""
+"Stats Service"
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -14,8 +13,7 @@ except ImportError:
     pass
 
 MAX_SEASONS = 5
-DEFAULT_SEASONS = 2          # this season + previous season (the acceptance criteria)
-DEADLINE_SECONDS = 30
+DEFAULT_SEASONS = 2         
 
 
 class HttpError(Exception):

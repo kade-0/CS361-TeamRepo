@@ -1,10 +1,4 @@
-"""Microservice 4: import and edit local league scores. Serves HTML pages (and JSON under /api).
-Runs as its own process (default port 5003), keeps its data in a JSON file, and does not call any other
-microservice. See README.md.
-
-Flow: form -> "Make League" (preview) -> Submit.   Edit: league page -> Edit button -> review changes -> Confirm.
-The draft travels between pages in a hidden field and is re-validated on every request, so the server never
-trusts what the browser sends back."""
+"League Service"
 import json
 import os
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for

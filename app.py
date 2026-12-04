@@ -1,4 +1,4 @@
-"""Football analysis microservice. JSON only, no UI."""
+"Football analysis microservice"
 import os
 from flask import Flask, jsonify, request
 from analysis import (

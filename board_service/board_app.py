@@ -1,5 +1,4 @@
-"""Microservice 7: soccer leaderboard (top scorers / top assists). HTML page plus JSON under /api.
-Own process (default port 5004), does not call any other microservice. See README.md."""
+"Microservice 7"
 import os
 from datetime import datetime, timezone
 from flask import Flask, jsonify, render_template, request
